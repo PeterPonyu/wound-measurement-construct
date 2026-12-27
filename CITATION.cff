@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it.
+type: software
+title: "Four checks for learned single-cell programme scores"
+authors:
+  - family-names: Fu
+    given-names: Zeyu
+    orcid: https://orcid.org/0009-0001-8329-0108
+version: 1.0.0
+doi: 10.5281/zenodo.25676128
+license: MIT
+abstract: >-
+  Four checks for scores derived from learned single-cell programmes (decompose, attribute, aggregate,
+  calibrate), with the analysis of a fibroblast topic score in diabetic foot ulcers.
+repository-code: https://github.com/PeterPonyu/wound-measurement-construct
+keywords:
+  - single-cell RNA sequencing
+  - topic model
+  - feature attribution
+  - pseudoreplication
+  - diabetic foot ulcer

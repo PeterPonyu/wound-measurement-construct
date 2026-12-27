@@ -1,0 +1,7 @@
+model/
+data/
+results/
+raw/
+work/
+figures/output/
+__pycache__/
