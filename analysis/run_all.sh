@@ -8,11 +8,14 @@ run primary_contrasts.py
 run ulcer_thresholds.py
 run variance_shares.py
 run topic_search.py
+run healing_sensitivity.py
 run planning.py
 run acute_projection.py
 run attribution_profiles.py
 run published_markers.py
 run published_markers_missing.py
+run technical_controls.py cells
+run technical_controls.py thinning
 run acute_attribution.py
 run reference_sensitivity.py
 run matched_depth.py
@@ -25,6 +28,8 @@ for seed in 0 1 2 3 4 5 6 7 8 9; do run recluster_repeats.py $seed; done
 run recluster_repeats.py table
 run refits.py 0 1
 run refit_tables.py
+run capacity_refits.py fit 0 1
+run capacity_refits.py table
 run continuous_scores.py
 run skewed_scores.py
 run specimen_summary.py

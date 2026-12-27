@@ -6,8 +6,8 @@ authors:
   - family-names: Fu
     given-names: Zeyu
     orcid: https://orcid.org/0009-0001-8329-0108
-version: 1.0.0
-doi: 10.5281/zenodo.25676128
+version: 1.0.1
+doi: 10.5281/zenodo.25687440
 license: MIT
 abstract: >-
   Four checks for scores derived from learned single-cell programmes (decompose, attribute, aggregate,

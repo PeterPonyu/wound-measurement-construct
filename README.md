@@ -54,8 +54,9 @@ Python 3.13: `pip install -r requirements.txt`. Place these files in `raw/`, or 
 | Prevalence and intensity | `primary_contrasts`, `variance_shares`, `continuous_scores`, `skewed_scores` |
 | Attribution | `attribution_profiles`, `attribution_checks`, `reference_sensitivity`, `independent_arrays`, `fibroblast_states`, `melanocytes` |
 | Other models and published scores | `other_models`, `published_scores` |
-| Healing | `topic_search`, `perfect_separation`, `published_markers`, `published_markers_missing`, `recluster`, `recluster_repeats`, `planning` |
-| Ulcers and intact skin | `ulcer_thresholds`, `matched_depth`, `tissue_composition`, `refits`, `refit_tables`, `tissue_links`, `tissue_links_controls` |
+| Healing | `topic_search`, `healing_sensitivity`, `perfect_separation`, `published_markers`, `published_markers_missing`, `recluster`, `recluster_repeats`, `planning` |
+| Ulcers and intact skin | `ulcer_thresholds`, `matched_depth`, `technical_controls`, `tissue_composition`, `tissue_links`, `tissue_links_controls` |
+| Refits | `refits`, `refit_tables`, `capacity_refits` |
 | Acute wounds | `acute_projection`, `acute_time_course`, `acute_attribution`, `gene_detection` |
 
 People are labelled `NCOMMS2022_S01` to `S27`, after their number in the source study.
