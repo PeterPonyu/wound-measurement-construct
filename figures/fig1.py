@@ -1,7 +1,8 @@
+"""Figure 1: the four checks, and what they catch in simulated cohorts."""
+
 from style import *
 
-F = Fig(1, 8.62)
-f = F.f
+F = Fig(1, 4.98)
 # ---- A: the four checks
 a = F.ax(0.12, 0.22, 6.7, 2.3, None, "A", lx=0.02)
 F.f.text(0.3 / W, 1 - 0.165 / F.h, "Four checks", fontsize=7.8, va="bottom")
@@ -148,244 +149,152 @@ for k, v in enumerate(h):
     )
 a.plot([x + 4.92 * 0.096] * 2, [0.36, 1.06], color="black", lw=0.9)
 a.plot([x - 0.02, x + 1.17], [1.04, 1.04], color="black", lw=0.6)
-# ---- B: composition of all 33 foot specimens
-t = pd.read_csv(RES / "specimens.csv")
-t["o"] = t.g.map({"DFU-H": 0, "DFU-NH": 1, "DM": 2, "H": 3})
-t["pm"] = t.groupby("p").M.transform("max")
-t = t.sort_values(["o", "pm", "p", "sample_title"], ascending=[True, False, True, True]).reset_index(
-    drop=True
+# ---- B-E: simulated cohorts
+C34 = pd.read_csv(RES / "simulated_checks3_4.csv")
+J = pd.read_csv(RES / "simulated_checks_together.csv")
+LIGHT = "#7FB0DA"
+Y, H = 3.2, 1.32
+DS = [(1, 7), (2, 7), (1, 25), (2, 25)]
+NAMES = {
+    (1, 7): "7 v 4\n1 biopsy",
+    (2, 7): "7 v 4\n2 biopsies",
+    (1, 25): "25 v 15\n1 biopsy",
+    (2, 25): "25 v 15\n2 biopsies",
+}
+
+
+def rows(a, vals, label):
+    """One line per design; vals maps a unit to four percentages."""
+    for i in range(4):
+        v = [vals[k][1][i] for k in vals]
+        a.plot([min(v), max(v)], [i, i], color="#DDE0E5", lw=1.4, zorder=0)
+    for k, (cc, v, mk) in vals.items():
+        a.scatter(v, range(4), s=22, color=cc, lw=0, marker=mk, zorder=3, label=k)
+    a.axvline(5, color="black", lw=0.6, ls=(0, (2, 2)))
+    a.set_xscale("log")
+    a.set_xlim(2.4, 135)
+    a.set_xticks([5, 20, 100], ["5", "20", "100"])
+    a.minorticks_off()
+    a.set_ylim(3.5, -0.5)
+    a.set_xlabel("False claims (%)")
+    a.set_yticks(range(4), [NAMES[d] for d in DS] if label else [])
+    a.tick_params(axis="y", length=0)
+
+
+nul = (
+    C34[C34.auc.eq(0.5)].groupby(["biopsies", "n1"])[["sig_cells", "sig_biopsies", "sig_patients"]].mean()
+    * 100
 )
-pos, x, lastp, lastg = [], 0, None, None
-for p, gg in zip(t.p, t.g):
-    x += 0 if lastp is None else (1.9 if gg != lastg else 0.9 if p == lastp else 1.18)
-    pos.append(x)
-    lastp, lastg = p, gg
-b = F.ax(0.5, 2.9, 5.35, 1.08, None, "B", lx=0.02)
-b.set_title("Specimen composition", loc="left", x=0, pad=8)
-base = np.zeros(len(t))
-for l in LIN:
-    b.bar(pos, t[l], 0.86, bottom=base, color=LIN[l], lw=0, label=LN[l])
-    base += t[l].to_numpy()
-b.set_xticks(pos, t.sample_title, rotation=90, fontsize=6.4)
-b.tick_params(axis="x", length=0)
-b.set_ylim(0, 1)
-b.set_xlim(-0.8, pos[-1] + 0.8)
-b.set_yticks([0, 0.5, 1])
-b.set_ylabel("Share of cells")
-b.spines["bottom"].set_visible(False)
-for gg in GC:
-    q = [pos[i] for i in np.flatnonzero(t.g.eq(gg))]
-    b.add_patch(
-        Rectangle(
-            (q[0] - 0.43, -0.31), q[-1] - q[0] + 0.86, 0.035, transform=b.transData, fc=GC[gg], clip_on=False
-        )
-    )
-    b.text(
-        np.mean([q[0], q[-1]]),
-        -0.335,
-        {"DFU-H": "Healed", "DFU-NH": "Non-healed", "DM": "Intact, diabetic", "H": "Intact, non-diabetic"}[
-            gg
-        ],
-        ha="center",
-        va="top",
-        fontsize=6.8,
-    )
-for p, q in t.groupby("p"):
-    if len(q) > 1:
-        u = [pos[i] for i in q.index]
-        b.plot([u[0] - 0.3, u[-1] + 0.3], [1.035] * 2, color="black", lw=0.9, clip_on=False)
+g = J[J.auc.eq(0.5)].set_index(["biopsies", "n1"]) * 100
+b0 = F.ax(0.66, Y, 0.92, H, "One topic", "B", lx=0.02)
+rows(
+    b0,
+    {
+        "Cells": (CELL, [nul.sig_cells[d] for d in DS], "o"),
+        "Biopsies": (BIOP, [nul.sig_biopsies[d] for d in DS], "s"),
+        "Patients": (LIGHT, [nul.sig_patients[d] for d in DS], "D"),
+    },
+    True,
+)
+b = F.ax(1.7, Y, 0.92, H, "Best of 15")
+rows(
+    b,
+    {
+        "Cells": (CELL, [g.cells_sig[d] for d in DS], "o"),
+        "Biopsies": (BIOP, [g.biopsies_sig[d] for d in DS], "s"),
+        "Patients (check 3)": (LIGHT, [g.patients_sig[d] for d in DS], "D"),
+        "Patients, search calibrated (checks 3 and 4)": (CHECK, [g.calibrated_sig[d] for d in DS], "D"),
+    },
+    False,
+)
 hd, lb = b.get_legend_handles_labels()
-b.legend(
+F.f.legend(
     hd,
     lb,
-    loc="center left",
-    bbox_to_anchor=(1.01, 0.5),
-    handlelength=0.8,
-    handleheight=0.8,
-    labelspacing=0.22,
-    fontsize=6.6,
-)
-F.rec("B", t.drop(columns=["o", "pm"]))
-# ---- C, D: embeddings
-import matplotlib.patheffects as pe_
-
-u = pd.read_parquet(RES / "discovery_umap.parquet")
-r = np.random.default_rng(1).permutation(len(u))
-y3 = 4.68
-halo = [pe_.withStroke(linewidth=1.8, foreground="white")]
-c = F.ax(0.1, y3, 1.98, 1.78, "Lineages", "C", lx=0.02)
-c.set_title("Lineages", loc="left", x=0.1)
-c.scatter(u.x.iloc[r], u.y.iloc[r], s=0.4, c=u.celltype.iloc[r].map(LIN), lw=0, rasterized=True)
-c.axis("off")
-d = F.ax(2.12, y3, 1.98, 1.78, "Topic 0 loading", "D", lx=2.04)
-d.set_title("Topic 0 loading", loc="left", x=0.1)
-o = np.argsort(u.topic_0.to_numpy())
-cm = mpl.colors.LinearSegmentedColormap.from_list(
-    "t", ["#E4E6EA", "#F3C98B", "#DE6E4B", "#8E2A5B", "#3A1650"]
-)
-s = d.scatter(
-    u.x.iloc[o], u.y.iloc[o], s=0.4, c=u.topic_0.iloc[o], cmap=cm, vmin=0, vmax=0.8, lw=0, rasterized=True
-)
-d.axis("off")
-cb = F.ax(4.06, y3 + 0.06, 0.06, 0.5)
-f.colorbar(s, cax=cb, ticks=[0, 0.4, 0.8])
-cb.tick_params(length=1.5)
-dy = {"melanocyte": 1.9, "lymphatic_ec": -2.0, "mast": -1.1, "sweat_gland": 1.2, "b_plasma": -1.6}
-for l in LIN:
-    q = u[u.celltype.eq(l)]
-    h2, xe, ye = np.histogram2d(q.x, q.y, 40)
-    i, j = np.unravel_index(h2.argmax(), h2.shape)
-    c.text(xe[i], ye[j] + dy.get(l, 0), LN[l], ha="center", va="center", fontsize=6.4, path_effects=halo)
-for l in ("fibroblast", "melanocyte"):
-    q = u[u.celltype.eq(l)]
-    h2, xe, ye = np.histogram2d(q.x, q.y, 40)
-    i, j = np.unravel_index(h2.argmax(), h2.shape)
-    d.text(
-        xe[i] - (3.2 if l == "fibroblast" else 0),
-        ye[j] + dy.get(l, 1.5),
-        LN[l],
-        ha="center",
-        va="center",
-        fontsize=6.4,
-        path_effects=halo,
-    )
-# ---- E: loading by lineage
-al = cells()
-al = al[al.role.eq("discovery_foot")]
-m = al.groupby("celltype").topic_0.mean().sort_values()
-e = F.ax(5.05, y3, 1.76, 1.52, "Loading by lineage", "E", lx=4.38)
-for i, l in enumerate(m.index):
-    v = al.topic_0[al.celltype.eq(l)]
-    q = v.quantile([0.1, 0.25, 0.75, 0.9]).to_numpy()
-    e.plot([q[0], q[3]], [i, i], color=LIN[l], lw=1.1, alpha=0.55, solid_capstyle="butt")
-    e.plot([q[1], q[2]], [i, i], color=LIN[l], lw=4.2, solid_capstyle="butt", alpha=0.75)
-    sp = al[al.celltype.eq(l)].groupby("gsm").topic_0.agg(["mean", "size"])
-    sp = sp["mean"][sp["size"] >= 10]
-    e.scatter(
-        sp, np.full(len(sp), i) + jit(len(sp), 0.28, i), s=4, color=LIN[l], ec="white", lw=0.25, zorder=3
-    )
-    e.scatter(m[l], i, marker="D", s=17, color="black", zorder=5, lw=0)
-e.axvline(CUT, color="black", lw=0.6, ls=(0, (2, 2)))
-e.set_yticks(range(len(m)), [LN[l] for l in m.index])
-e.set_xscale("log")
-e.set_xlim(0.0045, 0.9)
-e.set_xticks([0.01, 0.1, 0.5], ["0.01", "0.1", "0.5"])
-e.minorticks_off()
-e.set_xlabel("Topic 0 loading")
-e.set_ylim(-0.6, len(m) - 0.4)
-F.rec("E", al.groupby("celltype").topic_0.describe(percentiles=[0.1, 0.25, 0.75, 0.9]).reset_index())
-# ---- F: marker dots
-k = pd.read_csv(RES / "marker_dots.csv")
-G = [
-    "TIMP1",
-    "CHI3L1",
-    "FN1",
-    "DCN",
-    "LUM",
-    "COL1A1",
-    "PDGFRA",
-    "PMEL",
-    "KRT14",
-    "LYZ",
-    "CD3D",
-    "MS4A1",
-    "PECAM1",
-    "CCL21",
-    "RGS5",
-    "TPSAB1",
-    "DCD",
-]
-G = [g for g in G if g in set(k.gene)]
-k["celltype"] = k.celltype.replace(
-    {"Fibro.": "Fibroblast", "Keratin.": "Keratinocyte", "Lymph EC": "Lymphatic EC", "Melano.": "Melanocyte"}
-)
-O = [
-    "Fibroblast",
-    "Melanocyte",
-    "Mural",
-    "Keratinocyte",
-    "Blood EC",
-    "Lymphatic EC",
-    "Myeloid",
-    "T cell",
-    "B/plasma",
-    "Mast",
-    "Gland",
-]
-O = [q for q in O if q in set(k.celltype)]
-assert len(O) == k.celltype.nunique(), sorted(k.celltype.unique())
-k = k[k.gene.isin(G)]
-y4 = 6.68
-h = F.ax(0.82, y4, 3.1, 1.42, "Marker genes", "F", lx=0.02)
-cm2 = mpl.colors.LinearSegmentedColormap.from_list("m", ["#E9EEF3", "#8DB9D8", "#2E7DB8", "#12365E"])
-s = h.scatter(
-    k.gene.map(G.index),
-    k.celltype.map(O.index),
-    s=np.where(k.detected_fraction < 0.01, 0, 2 + 58 * k.detected_fraction),
-    c=k.scaled,
-    cmap=cm2,
-    vmin=0,
-    vmax=1,
-    lw=0.25,
-    ec="#4A5560",
-)
-h.set_xticks(range(len(G)), G, rotation=60, ha="right", rotation_mode="anchor", fontsize=6.6)
-h.set_yticks(
-    range(len(O)),
-    [{"Blood EC": "Endothelial", "Lymphatic EC": "Lymphatic", "Gland": "Sweat gland"}.get(q, q) for q in O],
-)
-h.set_ylim(len(O) - 0.4, -0.6)
-h.set_xlim(-0.6, len(G) - 0.4)
-h.tick_params(length=0)
-[h.spines[q].set_visible(False) for q in h.spines]
-hl = [
-    plt.Line2D(
-        [],
-        [],
-        marker="o",
-        ls="",
-        ms=np.sqrt(2 + 58 * v),
-        mfc="#8DB9D8",
-        mec="#4A5560",
-        mew=0.25,
-        label=f"{v:.0%}",
-    )
-    for v in (0.1, 0.5, 1)
-]
-h.legend(
-    handles=hl,
+    ncol=4,
     loc="upper left",
-    bbox_to_anchor=(1.0, 1.06),
-    title="Detected",
-    title_fontsize=6.6,
-    labelspacing=0.45,
+    bbox_to_anchor=(0.6 / W, 1 - 2.72 / F.h),
+    columnspacing=0.9,
+    handletextpad=0.1,
 )
-cb = F.ax(4.06, y4 + 0.92, 0.06, 0.42)
-f.colorbar(s, cax=cb, ticks=[0, 1])
-cb.set_title("Scaled", fontsize=6.6, pad=3)
-cb.tick_params(length=1.5)
-F.rec("F", k)
-# ---- G: counts of fibroblasts by loading
-j = F.ax(5.05, y4, 1.76, 1.42, "Fibroblast loadings", "G", lx=4.56)
-fb = al[al.celltype.eq("fibroblast")]
-bins = np.linspace(0, 1, 41)
-rec = []
-for gg in ("DFU-H", "DFU-NH", "H"):
-    n, _ = np.histogram(fb.topic_0[fb.group.eq(gg)], bins)
-    j.stairs(
-        np.where(n > 0, n, np.nan),
-        bins,
-        color=GC[gg],
-        lw=1.2,
-        label={"DFU-H": "Healed", "DFU-NH": "Non-healed", "H": "Non-diabetic"}[gg],
-    )
-    rec.append(pd.DataFrame(dict(group=gg, bin_left=bins[:-1], cells=n)))
-j.axvline(CUT, color="black", lw=0.6, ls=(0, (2, 2)))
-j.set_yscale("log")
-j.set_ylim(0.8, 2e4)
-j.set_xlim(0, 1)
-j.set_xlabel("Topic 0 loading")
-j.set_ylabel("Fibroblasts per 0.025")
-j.legend(loc="upper right")
-F.rec("G", pd.concat(rec))
+F.rec(
+    "B",
+    pd.concat(
+        [
+            nul.reset_index().assign(topic="fixed"),
+            g.reset_index()[
+                ["biopsies", "n1", "cells_sig", "biopsies_sig", "patients_sig", "calibrated_sig", "both_sig"]
+            ].assign(topic="best of 15"),
+        ]
+    ),
+)
+G = pd.read_csv(RES / "simulated_detection.csv")
+c = F.ax(3.14, Y, 0.92, H, "Power", "C", lx=2.76)
+q = C34[C34.n1.eq(25)].groupby("auc").sig_patients.mean() * 100
+c.plot(q.index, q, color=CHECK, lw=1.4, marker="o", ms=4.2, mec="white", mew=0.4)
+c.plot(G.auc, 100 * G.detected, color=LIGHT, lw=1.4, marker="o", ms=3.4, mec="white", mew=0.3)
+x80 = np.interp(0.8, G.detected, G.auc)
+c.plot([0.5, x80, x80], [80, 80, 0], color="black", lw=0.6, ls=(0, (2, 2)))
+c.set_xlim(0.49, 1.0)
+c.set_ylim(0, 103)
+c.set_xticks([0.5, 0.75, 1], ["0.5", "0.75", "1"])
+c.set_xlabel("True patient AUC")
+c.set_ylabel("Detected (%)", labelpad=1)
+c.text(0.505, 66, "25 v 15", ha="left")
+c.text(0.815, 13, "7 v 4", ha="left")
+F.rec(
+    "C",
+    pd.concat(
+        [G.assign(design="7 v 4"), q.rename("detected").div(100).reset_index().assign(design="25 v 15")]
+    ),
+)
+k = pd.concat([pd.read_csv(RES / "simulated_check1.csv"), pd.read_csv(RES / "simulated_check1_skewed.csv")])
+k["d"] = k.rho - k.null_p95
+d = F.ax(4.66, Y, 0.92, H, "State calls", "D", lx=4.14)
+for i, s in enumerate(("continuous", "continuous_skewed", "two_state")):
+    v = k.d[k.kind.eq(s)].clip(-0.075, 0.05)
+    vv = d.violinplot([v], [i], widths=0.9, showextrema=False, points=200)["bodies"][0]
+    vv.set(facecolor=["#A9CBE6", "#4E86BC", "#F0B08A"][i], alpha=1, edgecolor="none")
+    hit = v > 0
+    d.scatter(i + jit(hit.sum(), 0.2, i), v[hit], s=3, color="black", lw=0)
+    d.text(i, 0.042, f"{100 * (k[k.kind.eq(s)].check_state).mean():.0f}%", ha="center", va="bottom")
+d.axhline(0, color="black", lw=0.6)
+d.set_xticks([0, 1, 2], ["Even", "Skewed", "Two\nstates"], fontsize=6.6)
+d.set_ylim(-0.075, 0.05)
+d.set_yticks([-0.05, 0, 0.05], ["−0.05", "0", "0.05"])
+d.set_ylabel("Correlation minus limit", labelpad=1)
+F.rec("D", k)
+g2 = pd.read_csv(RES / "simulated_check2.csv")
+e = F.ax(6.0, Y, 0.86, H, "Driver genes", "E", lx=5.68)
+for i, lv in enumerate(("faint", "weak", "strong")):
+    for j, (col, cc) in enumerate((("decoder_drivers", NON), ("attribution_drivers", CHECK))):
+        for v, m in (10 * g2[g2.drivers.eq(lv)][col]).round().astype(int).value_counts().items():
+            e.scatter(i + (j - 0.5) * 0.46, v, s=17 * m**0.75, color=cc, lw=0, zorder=3)
+            e.text(
+                i + (j - 0.5) * 0.46,
+                v - 0.04,
+                str(m),
+                ha="center",
+                va="center",
+                fontsize=5.4,
+                color="white" if m > 1 else "none",
+                zorder=4,
+            )
+e.set_xticks(range(3), ["Faint", "Weak", "Strong"], fontsize=6.5)
+e.set_xlim(-0.55, 2.55)
+e.tick_params(axis="x", length=0)
+e.set_ylim(-1.1, 11.2)
+e.set_yticks([0, 5, 10])
+e.set_ylabel("Drivers in top ten", labelpad=1)
+e.set_xlabel("Driver strength")
+e.legend(
+    handles=[
+        plt.Line2D([], [], marker="o", ls="", ms=4, color=q_, mew=0, label=l)
+        for q_, l in ((NON, "Decoder"), (CHECK, "Attribution"))
+    ],
+    loc="center right",
+    bbox_to_anchor=(1.08, 0.5),
+    handletextpad=0.1,
+)
+F.rec("E", g2)
 F.save()

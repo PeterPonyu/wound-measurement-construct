@@ -52,6 +52,7 @@ run independent_arrays.py
 for part in acute carryover lineages topics shared limits; do run tissue_links.py $part; done
 for part in lineages shared; do run tissue_links_controls.py $part; done
 run gene_detection.py
+for part in cells tables checks source; do run other_ulcers.py $part; done
 run perfect_separation.py
 run fibroblast_states.py
 run melanocytes.py

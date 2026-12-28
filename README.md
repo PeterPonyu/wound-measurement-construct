@@ -41,6 +41,8 @@ Python 3.13: `pip install -r requirements.txt`. Place these files in `raw/`, or 
 |:--|:--|
 | GEO GSE165816 | `GSE165816_RAW.tar` |
 | GEO GSE241132 | `GSE241132/GSE241132_cell_metadata.txt.gz` and the 12 sample archives in `GSE241132/per_gsm/` |
+| GEO GSE223964, GSE245703 | the `GSM*.h5` files and the series matrix, in one folder per series |
+| GEO GSE268834 | the series matrix in `GSE268834/`, and the 8 sample matrices with their feature and barcode files in `GSE268834/per_gsm/` |
 | GEO GSE80178 | `GSE80178_series_matrix.txt.gz` |
 | CZ CELLxGENE Discover, lupus blood (Perez et al., 2022) | `lupus_blood.h5ad` |
 | MSigDB 2024.1.Hs | `h.all.v2024.1.Hs.symbols.gmt` |
@@ -57,6 +59,7 @@ Python 3.13: `pip install -r requirements.txt`. Place these files in `raw/`, or 
 | Healing | `topic_search`, `healing_sensitivity`, `perfect_separation`, `published_markers`, `published_markers_missing`, `recluster`, `recluster_repeats`, `planning` |
 | Ulcers and intact skin | `ulcer_thresholds`, `matched_depth`, `technical_controls`, `tissue_composition`, `tissue_links`, `tissue_links_controls` |
 | Refits | `refits`, `refit_tables`, `capacity_refits` |
+| Other ulcer cohorts | `other_ulcers` |
 | Acute wounds | `acute_projection`, `acute_time_course`, `acute_attribution`, `gene_detection` |
 
 People are labelled `NCOMMS2022_S01` to `S27`, after their number in the source study.

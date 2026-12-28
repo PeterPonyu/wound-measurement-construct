@@ -199,7 +199,7 @@ if which == "topics":
                         contrast=nm,
                         topic=i,
                         auc=o[i],
-                        p_rank=float((N[:, i] >= abs(o[i] - 0.5) - 1e-12).mean()),
+                        p_rank=exact_mw(X[y][:, i], X[~y][:, i])[0],
                         p_over_topics=float((mx >= abs(o[i] - 0.5) - 1e-12).mean()),
                         std_diff=dm[i] / sd[i],
                         p_mean=float((Nd[:, i] >= abs(dm[i]) / sd[i] - 1e-12).mean()),

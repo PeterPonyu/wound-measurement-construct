@@ -1,4 +1,4 @@
-"""Figures S1 to S5."""
+"""Figures S1 to S6."""
 
 from style import *
 
@@ -345,33 +345,12 @@ a.legend(
 )
 F.rec("C", z)
 F.save()
-# S5 other kinds of model, published gene sets, fibroblast states, melanocytes
-F = SF("S5", 4.45)
+# S5 other kinds of model, melanocytes
+F = SF("S5", 2.3)
 O = pd.read_csv(RES / "other_models.csv")
 KC = {"topic": "black", "lda": CHECK, "nmf": NON}
 KN = {"topic": "Topic model", "lda": "LDA", "nmf": "NMF"}
-a = F.ax(0.5, 0.3, 1.5, 1.4, "Ulcers against intact skin", "A", lx=0.02)
-for i, k in enumerate(KC):
-    q = O[O.model.eq(k)]
-    dx = np.linspace(-0.18, 0.18, len(q)) if len(q) > 1 else np.zeros(1)
-    a.scatter(i + dx, q.ulcer_15_auc, s=17, color=KC[k], lw=0, zorder=3)
-    a.scatter(i + dx, q.ulcer_6_auc, s=15, fc="white", ec=KC[k], lw=0.9, zorder=3)
-a.axhline(0.5, color="black", lw=0.6, ls=(0, (2, 2)))
-a.set_xlim(-0.5, 2.5)
-a.set_ylim(0.45, 1)
-a.set_yticks([0.5, 0.75, 1])
-a.set_xticks(range(3), KN.values())
-a.set_ylabel("AUC")
-a.legend(
-    handles=[
-        plt.Line2D([], [], marker="o", ls="", ms=4, color="#555B66", mfc=m_, label=l)
-        for m_, l in (("#555B66", "15 donors"), ("white", "6 diabetic donors"))
-    ],
-    loc="lower right",
-    bbox_to_anchor=(1.03, 0.08),
-)
-F.rec("A", O[["model", "seed", "ulcer_15_auc", "ulcer_15_p", "ulcer_6_auc", "ulcer_6_p"]])
-a = F.ax(2.72, 0.3, 1.55, 1.4, "Healing, by check", "B", lx=2.22)
+a = F.ax(0.5, 0.3, 1.55, 1.4, "Healing, by check", "A", lx=0.02)
 cc = ["healing_gsm_p_mean", "healing_patient_id_p_mean", "family_fibroblasts_p"]
 for r in O.itertuples():
     a.plot(range(3), [getattr(r, c) for c in cc], color=KC[r.model], lw=1, marker="o", ms=3.6, mew=0)
@@ -388,8 +367,8 @@ a.legend(
     loc="lower right",
     bbox_to_anchor=(1.04, -0.02),
 )
-F.rec("B", O[["model", "seed", *cc]])
-a = F.ax(5.15, 0.3, 1.55, 1.4, "The 50 largest weights", "C", lx=4.48)
+F.rec("A", O[["model", "seed", *cc]])
+a = F.ax(2.98, 0.3, 1.55, 1.4, "The 50 largest weights", "B", lx=2.3)
 y = np.arange(len(O))
 s1, s3 = O.shared_top50, O.top50_that_lower
 s2 = 50 - s1 - s3
@@ -425,44 +404,9 @@ a.legend(
     handlelength=0.7,
     fontsize=6.2,
 )
-F.rec("C", O[["model", "seed", "shared_top50", "top50_that_lower"]])
-U5 = pd.read_csv(RES / "published_scores_auc.csv", index_col=0)
-B1, B2 = U5["whole blood"], U5["classical monocytes"]
-a = F.ax(0.5, 2.62, 1.5, 1.4, "Hallmark sets, lupus blood", "D", lx=0.02)
-hi = ["INTERFERON_ALPHA_RESPONSE", "INTERFERON_GAMMA_RESPONSE"]
-o_ = ~B1.index.isin(hi)
-a.scatter(B1[o_], B2[B1.index][o_], s=9, color="#A9B4C2", lw=0)
-a.scatter(B1[hi], B2[hi], s=20, color=CELL, lw=0, zorder=3)
-[a.axhline(0.5, color="black", lw=0.5, ls=(0, (2, 2))), a.axvline(0.5, color="black", lw=0.5, ls=(0, (2, 2)))]
-a.annotate("IFN-α", (B1[hi[0]], B2[hi[0]]), xytext=(-3, 3), textcoords="offset points", ha="right")
-a.annotate("IFN-γ", (B1[hi[1]], B2[hi[1]]), xytext=(-4, -8), textcoords="offset points", ha="right")
-a.set_xlim(0.18, 0.86)
-a.set_ylim(0.18, 0.86)
-a.set_xticks([0.2, 0.5, 0.8])
-a.set_yticks([0.2, 0.5, 0.8])
-a.set_xlabel("AUC, all blood cells")
-a.set_ylabel("AUC, classical monocytes")
-F.rec("D", U5.reset_index())
-Z = pd.read_csv(RES / "fibroblast_states.csv")
-a = F.ax(3.18, 2.62, 1.1, 1.4, "Fibroblast states", "E", lx=2.22)
-SN = {"FB-I": "FB-I: POSTN", "FB-II": "FB-II: CCL19", "FB-III": "FB-III: LEPR", "FB-prolif": "Proliferating"}
-for i, k in enumerate(SN):
-    q = Z[Z.state.eq(k)].set_index("reference")
-    r = q.loc["ig_low"]
-    a.barh(i, 100 * r.matched_p95, 0.62, color="#E3E6EA", lw=0)
-    a.plot([100 * r.matched_median] * 2, [i - 0.31, i + 0.31], color="#7F8794", lw=1)
-    a.scatter(100 * r.share, i, s=20, color=NON if r.p < 0.05 else CHECK, lw=0, zorder=3)
-    a.text(17.2, i, f"{r.p:.3f}", va="center", ha="left", fontsize=6.4)
-a.text(17.2, -0.72, "p", va="center", ha="left")
-a.set_yticks(range(4), SN.values())
-a.set_ylim(3.5, -0.5)
-a.set_xlim(0, 16)
-a.set_xticks([0, 5, 10, 15])
-a.set_xlabel("Attribution (%)")
-a.tick_params(axis="y", length=0)
-F.rec("E", Z)
+F.rec("B", O[["model", "seed", "shared_top50", "top50_that_lower"]])
 q = pd.read_csv(RES / "melanocyte_people.csv").query("melanocyte_size >= 10")
-a = F.ax(5.15, 2.62, 1.55, 1.4, "Two lineages of one person", "F", lx=4.62)
+a = F.ax(5.25, 0.3, 1.55, 1.4, "Two lineages of one person", "C", lx=4.74)
 for k in GC:
     z = q[q.group.eq(k)]
     a.scatter(
@@ -481,5 +425,198 @@ a.set_yticks([0, 0.1, 0.2, 0.3])
 a.set_xlabel("Mean loading, fibroblasts")
 a.set_ylabel("Mean loading, melanocytes")
 a.legend(loc="upper right", bbox_to_anchor=(1.05, 1.04), fontsize=6.2, handletextpad=0.1)
-F.rec("F", q)
+F.rec("C", q)
+F.save()
+# S6 lineage markers, fibroblast clusters and acute-wound subtypes
+F = SF("S6", 3.95)
+k = pd.read_csv(RES / "marker_dots.csv")
+G = [
+    "TIMP1",
+    "CHI3L1",
+    "FN1",
+    "DCN",
+    "LUM",
+    "COL1A1",
+    "PDGFRA",
+    "PMEL",
+    "KRT14",
+    "KRT10",
+    "LYZ",
+    "CD3D",
+    "MS4A1",
+    "PECAM1",
+    "CCL21",
+    "RGS5",
+    "TPSAB1",
+    "DCD",
+]
+k["celltype"] = k.celltype.replace(
+    {
+        "Fibro.": "Fibroblast",
+        "Keratin.": "Keratinocyte",
+        "Lymph EC": "Lymphatic",
+        "Lymphatic EC": "Lymphatic",
+        "Blood EC": "Endothelial",
+        "Melano.": "Melanocyte",
+        "Gland": "Sweat gland",
+    }
+)
+O_ = [
+    "Fibroblast",
+    "Melanocyte",
+    "Mural",
+    "Keratinocyte",
+    "Endothelial",
+    "Lymphatic",
+    "Myeloid",
+    "T cell",
+    "B/plasma",
+    "Mast",
+    "Sweat gland",
+]
+assert set(O_) == set(k.celltype) and set(G) == set(k.gene), sorted(set(k.celltype) ^ set(O_))
+h = F.ax(0.86, 0.3, 3.0, 1.5, "Marker genes", "A", lx=0.02)
+s = h.scatter(
+    k.gene.map(G.index),
+    k.celltype.map(O_.index),
+    s=np.where(k.detected_fraction < 0.01, 0, 2 + 58 * k.detected_fraction),
+    c=k.scaled,
+    cmap=mpl.colors.LinearSegmentedColormap.from_list("m", ["#E9EEF3", "#8DB9D8", "#2E7DB8", "#12365E"]),
+    vmin=0,
+    vmax=1,
+    lw=0.25,
+    ec="#4A5560",
+)
+h.set_xticks(range(len(G)), G, rotation=60, ha="right", rotation_mode="anchor", fontsize=6.6)
+h.set_yticks(range(len(O_)), O_)
+h.set_ylim(len(O_) - 0.4, -0.6)
+h.set_xlim(-0.6, len(G) - 0.4)
+h.tick_params(length=0)
+[h.spines[q].set_visible(False) for q in h.spines]
+h.legend(
+    handles=[
+        plt.Line2D(
+            [],
+            [],
+            marker="o",
+            ls="",
+            ms=np.sqrt(2 + 58 * v),
+            mfc="#8DB9D8",
+            mec="#4A5560",
+            mew=0.25,
+            label=f"{v:.0%}",
+        )
+        for v in (0.1, 0.5, 1)
+    ],
+    loc="upper left",
+    bbox_to_anchor=(1.0, 1.06),
+    title="Detected",
+    title_fontsize=6.6,
+    labelspacing=0.45,
+)
+cb = F.ax(4.02, 1.3, 0.06, 0.42)
+F.f.colorbar(s, cax=cb, ticks=[0, 1])
+cb.set_title("Scaled", fontsize=6.6, pad=3)
+cb.tick_params(length=1.5)
+F.rec("A", k)
+m = pd.read_parquet(RES / "fibroblast_umap.parquet")
+hit = m.cluster.eq(5)
+assert hit.sum() == 1916
+h = F.ax(4.86, 0.3, 1.94, 1.86, "Fibroblast clusters", "B", lx=4.62)
+pal = dict(
+    zip(
+        range(14),
+        [
+            "#B9C8D8",
+            "#9FB8CE",
+            "#D5D0B9",
+            "#C3BEDA",
+            "#AED2C6",
+            "#D9594C",
+            "#E3CDB0",
+            "#AAB6C8",
+            "#C6D8BC",
+            "#DDBFCB",
+            "#B3C9CF",
+            "#CBCBD8",
+            "#C3D1AE",
+            "#AFB4D2",
+        ],
+    )
+)
+r = np.random.default_rng(2).permutation(len(m))
+h.scatter(m.x.iloc[r], m.y.iloc[r], s=0.5, c=m.cluster.iloc[r].map(pal), lw=0, rasterized=True)
+h.axis("off")
+z = m[hit]
+h.annotate(
+    "Marker cluster",
+    (z.x.median(), z.y.median()),
+    xytext=(0.02, -0.03),
+    textcoords="axes fraction",
+    arrowprops=dict(arrowstyle="-", lw=0.5),
+    va="center",
+)
+mk = pd.read_csv(RES / "clusters.csv", index_col=0)
+G6 = ["MMP1", "MMP3", "MMP11", "HIF1A", "CHI3L1", "TNFAIP6"]
+o = mk.mean_z.sort_values(ascending=False).index
+zz = (mk[G6] / mk[G6].max()).loc[o]
+p = F.ax(0.86, 2.62, 1.9, 1.05, "Published markers", "C", lx=0.02)
+im = p.imshow(
+    zz.T,
+    aspect="auto",
+    cmap=mpl.colors.LinearSegmentedColormap.from_list("m", ["#F1F3F6", "#F0B08A", "#D9594C", "#7E1F33"]),
+    vmin=0,
+    vmax=1,
+)
+p.set_yticks(range(6), G6)
+p.set_xticks(range(14), range(1, 15), fontsize=6.4)
+p.set_xlabel("Cluster, by marker score")
+p.tick_params(length=0)
+[p.spines[q].set_visible(False) for q in p.spines]
+p.add_patch(Rectangle((-0.5, -0.5), 1, 6, fill=False, ec="black", lw=1, clip_on=False))
+cb = F.ax(2.82, 2.72, 0.05, 0.7)
+F.f.colorbar(im, cax=cb, ticks=[0, 1])
+cb.tick_params(length=1.5)
+F.rec("C", mk.loc[o].reset_index(names="cluster"))
+don = {"PWH26": "#1E4F86", "PWH27": "#4FA69B", "PWH28": "#C2608F"}
+TT = ["Skin", "Wound1", "Wound7", "Wound30"]
+c = pd.read_parquet(RES / "acute_cells.parquet")
+c = c[c.author_main.eq("Fibroblast")]
+s = c.groupby(["author_sub", "condition", "donor"]).topic_0.agg(["mean", "size"]).reset_index()
+s = s[s["size"] >= 10]
+subs = list(c.author_sub.value_counts().index[:4])
+for j, u in enumerate(subs):
+    a = F.ax(
+        3.78 + 0.78 * j,
+        2.62,
+        0.7,
+        1.05,
+        "Acute-wound subtypes" if j == 0 else None,
+        "D" if j == 0 else None,
+        lx=3.3,
+    )
+    q = s[s.author_sub.eq(u)]
+    for i, (d_, cc) in enumerate(don.items()):
+        z = q[q.donor.eq(d_)].set_index("condition")["mean"].reindex(TT)
+        a.plot(
+            range(4), z, color=cc, lw=1.2, marker="o", ms=3.4, mec="white", mew=0.3, label=f"Donor {i + 1}"
+        )
+    a.set_ylim(0, 0.52)
+    a.set_yticks([0, 0.25, 0.5], ["0", "0.25", "0.5"] if j == 0 else [])
+    a.set_xticks(range(4), ["0", "1", "7", "30"])
+    a.set_xlim(-0.2, 3.2)
+    a.text(0.97, 0.99, u, transform=a.transAxes, ha="right", va="top", fontsize=6.6)
+    if j == 0:
+        a.set_ylabel("Mean loading")
+    if j == 1:
+        a.set_xlabel("Days after wounding (0, intact skin)", x=1.05)
+a.legend(
+    loc="lower right",
+    bbox_to_anchor=(1.06, 1.0),
+    ncol=3,
+    columnspacing=0.8,
+    handlelength=1.2,
+    handletextpad=0.4,
+)
+F.rec("D", s)
 F.save()
